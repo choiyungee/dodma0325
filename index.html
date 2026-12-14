@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TONE-UP! 🎨 고1 퍼스널 컬러 자가진단 & 가상 드레이핑</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas CDN (결과 카드 PNG 이미지 저장 기능) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Space Grotesk & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Space Grotesk', 'Pretendard', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F5F3EC',
+            ink: '#0A0A0A',
+            darkBanner: '#111317',
+            spring: '#FCE116',
+            summer: '#146FF6',
+            autumn: '#10D663',
+            winter: '#F63636',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 네오 브루탈리즘 핵심 디자인 시스템 스타일 */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #F5F3EC;
+      color: #0A0A0A;
+      font-family: 'Pretendard', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .nb-card {
+      border: 2px solid #0A0A0A;
+      border-radius: 12px;
+      box-shadow: 4px 4px 0px #0A0A0A;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .nb-card-sm {
+      border: 2px solid #0A0A0A;
+      border-radius: 8px;
+      box-shadow: 3px 3px 0px #0A0A0A;
+    }
+
+    .nb-btn {
+      border: 2px solid #0A0A0A;
+      border-radius: 8px;
+      box-shadow: 3px 3px 0px #0A0A0A;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nb-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0A0A0A;
+    }
+
+    .nb-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0A0A0A;
+    }
+
+    .nb-option {
+      border: 2px solid #0A0A0A;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px #0A0A0A;
+      transition: all 0.15s ease;
+    }
+
+    .nb-option:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0A0A0A;
+      background-color: #FFFDF2;
+    }
+
+    .nb-option.selected {
+      background-color: #FCE116;
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0A0A0A;
+    }
+
+    /* 가상 컬러 드레이핑 턱 아래 반원 천 오버레이 */
+    .drape-collar {
+      clip-path: ellipse(65% 48% at 50% 100%);
+      transition: background-color 0.25s ease;
+    }
+
+    /* 토스트 애니메이션 */
+    @keyframes popUp {
+      0% { transform: translate(-50%, 20px) scale(0.95); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .toast-active {
+      animation: popUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-spring selection:text-ink">
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-ink text-white border-2 border-ink px-5 py-3 rounded-xl shadow-[4px_4px_0px_#FCE116] font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">메시지</span>
+    </div>
+  </div>
+
+  <!-- 1. 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm border-b-2 border-ink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- 로고 배지 -->
+      <a href="#" class="nb-btn bg-spring px-3 py-1.5 flex items-center gap-1.5 font-display font-bold text-lg sm:text-xl tracking-tight">
+        <span>TONE-UP!</span>
+        <span>🎨</span>
+      </a>
+
+      <!-- 섹션 이동 탭 -->
+      <nav class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm font-bold">
+        <a href="#quiz-section" class="nb-btn bg-white px-2.5 sm:px-4 py-2 hover:bg-spring">
+          자가진단 테스트
+        </a>
+        <a href="#draping-section" class="nb-btn bg-white px-2.5 sm:px-4 py-2 hover:bg-summer hover:text-white">
+          가상 컬러 드레이핑
+        </a>
+        <a href="#result-section" class="nb-btn bg-white px-2.5 sm:px-4 py-2 hover:bg-autumn">
+          4계절 팔레트
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10 sm:space-y-12">
+
+    <!-- 2. 히어로 섹션 (Dark Bento Banner) -->
+    <section class="nb-card bg-darkBanner text-white p-6 sm:p-10 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-spring text-ink border-2 border-ink px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🏫 고등학교 1학년 전용 스타일 랩</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+            나만의 <span class="text-spring underline decoration-4 underline-offset-4">찰떡 컬러</span> 찾기!
+          </h1>
+          <p class="text-gray-300 text-sm sm:text-lg leading-relaxed max-w-2xl">
+            교복 위에 걸칠 가디건 색부터 학생증 배경색, 내 얼굴을 형광등 켠 듯 밝혀주는 데일리 립 &amp; 사복 컬러까지! 1분 자가진단과 실시간 가상 드레이핑으로 확인해 보세요.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="#quiz-section" class="nb-btn bg-winter text-white font-extrabold px-6 py-3.5 text-base sm:text-lg inline-flex items-center gap-2">
+              <span>테스트 시작하기</span>
+              <span>→</span>
+            </a>
+            <a href="#draping-section" class="nb-btn bg-white text-ink font-bold px-5 py-3.5 text-sm sm:text-base inline-flex items-center gap-2">
+              <span>📸 사진으로 바로 대조하기</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 우측 4계절 미니 벤토 프리뷰 -->
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="nb-card-sm bg-spring text-ink p-4">
+            <div class="text-xs font-extrabold uppercase opacity-80">SPRING WARM</div>
+            <div class="font-extrabold text-lg mt-1">봄 웜톤 🌼</div>
+            <div class="text-xs font-semibold mt-1">화사하고 생기발랄</div>
+          </div>
+          <div class="nb-card-sm bg-summer text-white p-4">
+            <div class="text-xs font-extrabold uppercase opacity-90">SUMMER COOL</div>
+            <div class="font-extrabold text-lg mt-1">여름 쿨톤 🌊</div>
+            <div class="text-xs font-semibold mt-1">청량하고 맑은 파스텔</div>
+          </div>
+          <div class="nb-card-sm bg-autumn text-ink p-4">
+            <div class="text-xs font-extrabold uppercase opacity-80">AUTUMN WARM</div>
+            <div class="font-extrabold text-lg mt-1">가을 웜톤 🍂</div>
+            <div class="text-xs font-semibold mt-1">차분하고 분위기 있는</div>
+          </div>
+          <div class="nb-card-sm bg-winter text-white p-4">
+            <div class="text-xs font-extrabold uppercase opacity-90">WINTER COOL</div>
+            <div class="font-extrabold text-lg mt-1">겨울 쿨톤 ❄️</div>
+            <div class="text-xs font-semibold mt-1">선명하고 시크한 대비</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 인터랙티브 자가진단 퀴즈 (6문항) -->
+    <section id="quiz-section" class="scroll-mt-20">
+      <div class="nb-card bg-white p-6 sm:p-8">
+        <!-- 퀴즈 헤더 & 진행률 바 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-ink">
+          <div>
+            <span class="bg-summer text-white border-2 border-ink px-2.5 py-0.5 rounded-md text-xs font-extrabold">STEP 01</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">퍼스널 컬러 1분 자가진단</h2>
+            <p class="text-sm text-gray-600 mt-1">평소 내 모습과 가장 가까운 보기를 골라주세요. (총 6문항)</p>
+          </div>
+          <div class="w-full sm:w-64">
+            <div class="flex justify-between text-xs font-extrabold mb-1.5">
+              <span>진행률</span>
+              <span id="quiz-progress-text">1 / 6</span>
+            </div>
+            <div class="w-full h-4 bg-canvas border-2 border-ink rounded-full overflow-hidden p-0.5">
+              <div id="quiz-progress-bar" class="h-full bg-autumn rounded-full transition-all duration-300" style="width: 16.66%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 질문 영역 -->
+        <div id="quiz-body" class="py-6 sm:py-8">
+          <div class="mb-6">
+            <span id="question-badge" class="inline-block bg-ink text-spring font-display font-bold px-3 py-1 rounded-lg text-sm mb-3">Q1.</span>
+            <h3 id="question-title" class="text-xl sm:text-2xl font-extrabold leading-snug">
+              질문 내용이 여기에 표시됩니다.
+            </h3>
+          </div>
+
+          <!-- 4지선다 보기 컨테이너 -->
+          <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 하단 컨트롤 버튼 -->
+        <div class="pt-4 border-t-2 border-ink flex items-center justify-between gap-3">
+          <button id="prev-btn" onclick="prevQuestion()" class="nb-btn bg-canvas px-4 py-2.5 font-bold text-sm disabled:opacity-40 disabled:pointer-events-none">
+            ← 이전 문항
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="next-btn" onclick="nextQuestion()" class="nb-btn bg-spring px-5 py-2.5 font-extrabold text-sm">
+              다음 문항 →
+            </button>
+            <button id="submit-btn" onclick="calculateResult()" class="nb-btn bg-winter text-white px-6 py-2.5 font-extrabold text-sm hidden">
+              결과 확인하기 ✨
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 가상 컬러 드레이핑 (사진 업로드 / 웹캠 컬러 대조) -->
+    <section id="draping-section" class="scroll-mt-20">
+      <div class="nb-card bg-white p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-2 border-ink">
+          <div>
+            <span class="bg-autumn text-ink border-2 border-ink px-2.5 py-0.5 rounded-md text-xs font-extrabold">STEP 02</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">실시간 가상 컬러 드레이핑 📸</h2>
+            <p class="text-sm text-gray-600 mt-1">
+              셀카를 올리거나 웹캠을 켜서 턱 아래 컬러 천을 대보세요! <strong>모든 사진은 서버에 저장되지 않고 내 기기에서만 안전하게 처리됩니다.</strong>
+            </p>
+          </div>
+
+          <!-- 사진 업로드 & 웹캠 컨트롤 버튼 -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="nb-btn bg-spring px-4 py-2.5 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <span>📁 사진 파일 선택</span>
+              <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+            <button id="webcam-btn" onclick="toggleWebcam()" class="nb-btn bg-summer text-white px-4 py-2.5 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <span>🎥 웹캠 켜기</span>
+            </button>
+            <button onclick="resetDrapingMedia()" class="nb-btn bg-canvas px-3 py-2.5 font-bold text-xs sm:text-sm">
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-start">
+          <!-- 좌측: 드레이핑 캔버스 뷰어 -->
+          <div class="lg:col-span-6">
+            <div id="drape-frame" class="nb-card-sm relative w-full aspect-[4/4] max-w-md mx-auto overflow-hidden flex items-center justify-center transition-colors duration-300" style="background-color: #FFE552;">
+              <!-- 상단 현재 컬러 배지 -->
+              <div class="absolute top-3 left-3 z-20 bg-white/95 border-2 border-ink px-3 py-1 rounded-lg text-xs font-extrabold shadow-[2px_2px_0px_#0A0A0A]">
+                적용 컬러: <span id="active-drape-name">봄 웜 - 카나리아 옐로우 (#FCE116)</span>
+              </div>
+
+              <!-- 기본 안내 일러스트 (사진/웹캠 없을 때) -->
+              <div id="drape-placeholder" class="text-center p-6 z-10 select-none">
+                <div class="w-28 h-28 mx-auto bg-white border-2 border-ink rounded-full flex items-center justify-center text-5xl shadow-[4px_4px_0px_#0A0A0A] mb-4">
+                  🧑🏻‍🎓
+                </div>
+                <p class="font-extrabold text-base sm:text-lg bg-white/90 border-2 border-ink px-3 py-1.5 rounded-lg inline-block">
+                  사진을 업로드하거나 웹캠을 켜주세요!
+                </p>
+                <p class="text-xs font-bold mt-2 bg-white/80 px-2.5 py-1 rounded inline-block">
+                  오른쪽 컬러 칩을 누르면 배경과 드레이핑 천 색이 바뀝니다
+                </p>
+              </div>
+
+              <!-- 업로드된 이미지 -->
+              <img id="drape-image" src="" alt="내 사진" class="hidden w-full h-full object-cover z-10" />
+
+              <!-- 실시간 웹캠 비디오 -->
+              <video id="drape-video" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1] z-10"></video>
+
+              <!-- 턱 아래 반원형 드레이핑 천 오버레이 -->
+              <div id="drape-collar" class="drape-collar absolute bottom-0 left-0 right-0 h-32 sm:h-36 z-20 border-t-4 border-ink flex items-end justify-center pb-3" style="background-color: #FCE116;">
+                <span class="bg-white/95 border-2 border-ink px-2.5 py-0.5 rounded text-[11px] font-extrabold">
+                  DRAPING COLOR
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측: 4계절 드레이핑 컬러 팔레트 선택기 -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-canvas border-2 border-ink rounded-xl p-4">
+              <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+                <span>🎨 컬러 천(드레이프) 대조하기</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-gray-700 mt-1 leading-relaxed">
+                버튼을 번갈아 누르면서 <strong>다크서클이 옅어 보이고, 피부 잡티가 정돈되며 얼굴이 환해 보이는 색</strong>을 찾아보세요!
+              </p>
+            </div>
+
+            <!-- 계절별 드레이핑 스와치 그룹 -->
+            <div class="space-y-3" id="drape-swatches-container">
+              <!-- JS로 4계절 컬러 칩 생성 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 진단 결과 대시보드 & PNG 이미지 저장 기능 -->
+    <section id="result-section" class="scroll-mt-20 space-y-5">
+      <!-- 상단 타이틀 & 계절 미리보기 전환 탭 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-winter text-white border-2 border-ink px-2.5 py-0.5 rounded-md text-xs font-extrabold">STEP 03</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1.5">퍼스널 컬러 진단 결과 &amp; 고1 스타일 가이드</h2>
+        </div>
+
+        <!-- 4계절 직접 전환 탭 -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="renderSeasonResult('spring')" id="tab-spring" class="nb-btn bg-spring px-3.5 py-2 text-xs sm:text-sm font-extrabold">🌼 봄 웜톤</button>
+          <button onclick="renderSeasonResult('summer')" id="tab-summer" class="nb-btn bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">🌊 여름 쿨톤</button>
+          <button onclick="renderSeasonResult('autumn')" id="tab-autumn" class="nb-btn bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">🍂 가을 웜톤</button>
+          <button onclick="renderSeasonResult('winter')" id="tab-winter" class="nb-btn bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">❄️ 겨울 쿨톤</button>
+        </div>
+      </div>
+
+      <!-- PNG 저장 대상 영역 (html2canvas 캡처 영역) -->
+      <div id="capture-card" class="nb-card bg-white p-5 sm:p-8 space-y-6">
+        <!-- 결과 상단 메인 배너 카드 -->
+        <div id="result-hero-box" class="nb-card-sm p-6 sm:p-8 bg-spring text-ink">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-block bg-ink text-white px-3 py-1 rounded-md font-display text-xs font-bold tracking-wider uppercase mb-2" id="result-eng-badge">
+                SPRING WARM TONE
+              </div>
+              <h3 id="result-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                인간 비타민, 화사한 봄 웜톤 🌼
+              </h3>
+              <p id="result-subtitle" class="mt-2 text-sm sm:text-base font-bold opacity-90 max-w-2xl">
+                따뜻하고 생동감 넘치는 밝은 컬러가 얼굴빛을 형광등처럼 환하게 밝혀주는 타입이에요!
+              </p>
+            </div>
+            <div class="bg-white/95 border-2 border-ink rounded-xl p-4 text-center shrink-0 shadow-[3px_3px_0px_#0A0A0A]">
+              <div class="text-xs font-extrabold text-gray-600">핵심 키워드</div>
+              <div id="result-keywords" class="font-extrabold text-sm sm:text-base mt-1 text-ink">
+                #과즙상 #생기발랄 #파스텔웜
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 벤토 그리드: Best 컬러 / Worst 컬러 / 고1 맞춤 스타일링 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Best 컬러 칩 5가지 (클릭 시 HEX 복사) -->
+          <div class="lg:col-span-7 nb-card-sm bg-canvas p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-lg">💖 찰떡 BEST 컬러 TOP 5</h4>
+              <span class="text-xs font-bold bg-white border border-ink px-2 py-0.5 rounded">클릭 시 HEX 복사</span>
+            </div>
+            <div id="best-colors-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <!-- JS로 렌더링 -->
+            </div>
+
+            <!-- Worst 피해야 할 컬러 3가지 -->
+            <div class="pt-3 border-t-2 border-ink/20">
+              <h4 class="font-extrabold text-sm sm:text-base mb-2.5">⚠️ 톤그로 주의! WORST 컬러 3</h4>
+              <div id="worst-colors-grid" class="grid grid-cols-3 gap-3">
+                <!-- JS로 렌더링 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 고1 맞춤형 스타일링 팁 -->
+          <div class="lg:col-span-5 nb-card-sm bg-white p-5 flex flex-col justify-between space-y-4">
+            <h4 class="font-extrabold text-lg border-b-2 border-ink pb-2">🎒 고1 맞춤형 스타일링 치트키</h4>
+            <ul class="space-y-3 text-sm" id="styling-tips-list">
+              <!-- JS로 렌더링 -->
+            </ul>
+            <div class="bg-canvas border-2 border-ink rounded-lg p-3 text-xs font-bold flex items-center justify-between">
+              <span>TONE-UP! 고1 퍼스널 컬러 리포트</span>
+              <span class="font-display">2026 EDITION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PNG 이미지 저장 액션 바 -->
+      <div class="flex flex-wrap items-center justify-end gap-3">
+        <button id="save-png-btn" onclick="saveResultAsPNG()" class="nb-btn bg-autumn text-ink px-6 py-3.5 font-extrabold text-sm sm:text-base inline-flex items-center gap-2">
+          <span>📸 결과 카드 PNG로 저장하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. 하단 공유 배너 -->
+    <section class="nb-card bg-winter text-white p-6 sm:p-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 text-center md:text-left">
+          <div class="hidden sm:flex w-14 h-14 bg-spring text-ink border-2 border-ink rounded-xl items-center justify-center text-2xl font-extrabold shrink-0 shadow-[3px_3px_0px_#0A0A0A]">
+            ★
+          </div>
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+              우리 반 친구들은 무슨 톤일까?
+            </h3>
+            <p class="text-sm sm:text-base text-white/90 font-medium mt-1">
+              단톡방에 테스트 링크를 공유하고 서로의 퍼스널 컬러와 찰떡 교복 컬러를 비교해 보세요!
+            </p>
+          </div>
+        </div>
+        <button onclick="copyShareLink()" class="nb-btn bg-spring text-ink px-6 py-3.5 font-extrabold text-sm sm:text-base shrink-0 inline-flex items-center gap-2">
+          <span>🔗 테스트 링크 복사하기</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t-2 border-ink bg-white py-6 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-bold text-gray-700">
+      <div>🎨 <span class="font-display text-ink">TONE-UP!</span> — 고등학교 1학년을 위한 퍼스널 컬러 스타일 가이드</div>
+      <div>Neo-Brutalism UI Design System</div>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. 자가진단 퀴즈 데이터 (고1 눈높이 6문항)
+    // ==========================================
+    const quizData = [
+      {
+        q: "자연광(교실 창가)에서 내 맨얼굴 피부톤은 어떤 느낌에 가까워?",
+        options: [
+          { text: "복숭아빛이 도는 밝고 화사한 아이보리 톤", season: "spring" },
+          { text: "붉은기나 핑크빛이 살짝 도는 맑고 뽀얀 톤", season: "summer" },
+          { text: "차분하고 건강한 노란빛·베이지빛이 도는 톤", season: "autumn" },
+          { text: "창백할 정도로 하얗거나 쿨한 올리브·어두운 톤", season: "winter" }
+        ]
+      },
+      {
+        q: "체육대회나 야외 활동 후 햇빛에 오래 있으면 피부가 어떻게 변해?",
+        options: [
+          { text: "금방 붉어졌다가 밝은 갈색으로 살짝 그을린다", season: "spring" },
+          { text: "얼굴이 쉽게 빨갛게 익고 열감이 오래 간다", season: "summer" },
+          { text: "붉어지기보다는 차분한 구릿빛으로 잘 탄다", season: "autumn" },
+          { text: "거의 안 타거나 어둡고 잿빛 도는 톤으로 탄다", season: "winter" }
+        ]
+      },
+      {
+        q: "악세사리(목걸이, 반지, 안경테)를 고를 때 더 잘 어울리는 색은?",
+        options: [
+          { text: "반짝이고 밝은 옐로우 골드 / 샴페인 골드", season: "spring" },
+          { text: "은은하고 깨끗한 화이트 골드 / 무광 실버", season: "summer" },
+          { text: "빈티지한 엔틱 골드 / 브론즈 / 호박색 뿔테", season: "autumn" },
+          { text: "차가운 유광 실버 / 블랙 메탈 / 투명 뿔테", season: "winter" }
+        ]
+      },
+      {
+        q: "교복 위에 입는 사복 후드티나 가디건 중 가장 칭찬받는 색은?",
+        options: [
+          { text: "크림 아이보리, 개나리 옐로우, 코랄 핑크", season: "spring" },
+          { text: "스카이블루, 연보라(라벤더), 멜란지 그레이", season: "summer" },
+          { text: "카키, 오트밀 베이지, 브릭 브라운, 머스타드", season: "autumn" },
+          { text: "리얼 블랙, 순백색 화이트, 쨍한 로열 블루/레드", season: "winter" }
+        ]
+      },
+      {
+        q: "원래 내 눈동자 색깔과 머리카락 색감은 어떤 편이야?",
+        options: [
+          { text: "맑고 투명한 밝은 갈색 눈동자 & 부드러운 갈색 모발", season: "spring" },
+          { text: "부드러운 흑갈색 눈동자 & 애쉬빛이 도는 자연갈색 모발", season: "summer" },
+          { text: "깊이 있는 짙은 갈색 눈동자 & 차분한 다크브라운 모발", season: "autumn" },
+          { text: "흰자와 검은자의 대비가 뚜렷한 까만 눈동자 & 흑발", season: "winter" }
+        ]
+      },
+      {
+        q: "립밤이나 틴트를 바를 때 내 얼굴에 가장 생기가 도는 컬러는?",
+        options: [
+          { text: "상큼한 피치 코랄, 살구색, 오렌지 레드", season: "spring" },
+          { text: "여리여리한 딸기우유 핑크, 로즈 핑크", season: "summer" },
+          { text: "분위기 있는 말린 장미(MLBB), 칠리, 브릭 오렌지", season: "autumn" },
+          { text: "선명한 체리 레드, 플럼 버건디, 푸시아 핑크", season: "winter" }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 4계절 퍼스널 컬러 결과 & 스타일 가이드 데이터
+    // ==========================================
+    const seasonResults = {
+      spring: {
+        name: "봄 웜톤",
+        engBadge: "SPRING WARM TONE",
+        title: "인간 비타민, 화사한 봄 웜톤 🌼",
+        subtitle: "따뜻하고 생동감 넘치는 밝은 컬러가 얼굴빛을 형광등처럼 환하게 밝혀주는 타입이에요!",
+        keywords: "#과즙상 #생기발랄 #밝은웜톤",
+        bannerBg: "#FCE116",
+        bannerText: "#0A0A0A",
+        bestColors: [
+          { name: "피치 코랄", hex: "#FF7F6B" },
+          { name: "카나리아 옐로우", hex: "#FCE116" },
+          { name: "크림 아이보리", hex: "#FFF5D6" },
+          { name: "애플 그린", hex: "#7CE346" },
+          { name: "웜 아쿠아", hex: "#38D9C0" }
+        ],
+        worstColors: [
+          { name: "칙칙한 다크그레이", hex: "#3A3D42" },
+          { name: "차가운 푸시아", hex: "#D61A7F" },
+          { name: "어두운 버건디", hex: "#591326" }
+        ],
+        tips: [
+          { label: "👔 교복 매치", desc: "새까만 패딩/가디건보다 크림 아이보리나 라이트 베이지 가디건을 걸치면 얼굴이 훨씬 화사해 보여요." },
+          { label: "🪪 학생증 배경색", desc: "따뜻한 파스텔 옐로우(#FFF08A)나 살구빛 피치 배경을 고르면 이목구비가 또렷해집니다." },
+          { label: "💄 데일리 립/치크", desc: "촉촉한 글로시 제형의 피치 코랄, 만다린 틴트로 자연스러운 생기를 더해 보세요." }
+        ]
+      },
+      summer: {
+        name: "여름 쿨톤",
+        engBadge: "SUMMER COOL TONE",
+        title: "청량한 수채화, 맑은 여름 쿨톤 🌊",
+        subtitle: "시원하고 부드러운 파스텔 톤과 흰기가 섞인 쿨 컬러가 깨끗하고 청순한 이미지를 극대화해요!",
+        keywords: "#청순수채화 #맑고깨끗 #파스텔쿨",
+        bannerBg: "#146FF6",
+        bannerText: "#FFFFFF",
+        bestColors: [
+          { name: "스카이 블루", hex: "#6EC4FF" },
+          { name: "라벤더 핑크", hex: "#D7A1F9" },
+          { name: "딸기우유 핑크", hex: "#FF9EC7" },
+          { name: "소프트 민트", hex: "#7AE5D2" },
+          { name: "쿨 라이트그레이", hex: "#DCE2EA" }
+        ],
+        worstColors: [
+          { name: "진한 머스타드", hex: "#C78E14" },
+          { name: "황토색 카멜", hex: "#A86832" },
+          { name: "형광 오렌지", hex: "#FF5E14" }
+        ],
+        tips: [
+          { label: "👔 교복 매치", desc: "소라색(스카이블루) 셔츠나 라이트 그레이 후드집업이 찰떡! 네이비 교복과도 완벽한 조화를 이룹니다." },
+          { label: "🪪 학생증 배경색", desc: "맑은 하늘색(#BCE3FF)이나 연보라 라벤더 배경을 선택하면 투명한 피부톤이 돋보여요." },
+          { label: "💄 데일리 립/치크", desc: "여리여리한 로즈 핑크나 쿨톤 딸기우유 컬러를 얇게 레이어링하면 가장 자연스러워요." }
+        ]
+      },
+      autumn: {
+        name: "가을 웜톤",
+        engBadge: "AUTUMN WARM TONE",
+        title: "분위기 여신·남신, 그윽한 가을 웜톤 🍂",
+        subtitle: "차분하고 깊이 있는 어스(Earth) 컬러와 톤다운된 웜 컬러가 고급스럽고 성숙한 무드를 만들어줘요!",
+        keywords: "#분위기갑 #고급스러움 #뮤트웜톤",
+        bannerBg: "#10D663",
+        bannerText: "#0A0A0A",
+        bestColors: [
+          { name: "오트밀 베이지", hex: "#DFC8A2" },
+          { name: "올리브 카키", hex: "#6B8E23" },
+          { name: "테라코타 브릭", hex: "#C85A32" },
+          { name: "머스타드 골드", hex: "#E0A82E" },
+          { name: "모카 브라운", hex: "#6E473B" }
+        ],
+        worstColors: [
+          { name: "차가운 형광 핑크", hex: "#FF2E93" },
+          { name: "아이스 블루", hex: "#B5E8FF" },
+          { name: "쨍한 보라색", hex: "#7B1FA2" }
+        ],
+        tips: [
+          { label: "👔 교복 매치", desc: "오트밀 베이지 니트 조끼나 카키색 야상·맨투맨을 매치하면 남다른 사복 센스를 뽐낼 수 있어요." },
+          { label: "🪪 학생증 배경색", desc: "부드러운 크림 베이지(#F2E2C4)나 웜톤 샌드 컬러 배경이 차분하고 신뢰감 있는 인상을 줍니다." },
+          { label: "💄 데일리 립/치크", desc: "세미 매트 제형의 MLBB 말린 장미, 누드 베이지, 칠리 레드 컬러가 베스트입니다." }
+        ]
+      },
+      winter: {
+        name: "겨울 쿨톤",
+        engBadge: "WINTER COOL TONE",
+        title: "카리스마 아우라, 선명한 겨울 쿨톤 ❄️",
+        subtitle: "명도와 채도 대비가 확실한 비비드 컬러와 모노톤이 이목구비를 가장 또렷하고 세련되게 살려줘요!",
+        keywords: "#시크모던 #고대비 #비비드쿨",
+        bannerBg: "#F63636",
+        bannerText: "#FFFFFF",
+        bestColors: [
+          { name: "리얼 블랙", hex: "#141414" },
+          { name: "퓨어 화이트", hex: "#FFFFFF" },
+          { name: "체리 크림슨", hex: "#F63636" },
+          { name: "로열 블루", hex: "#146FF6" },
+          { name: "아이스 라벤더", hex: "#E5D4FF" }
+        ],
+        worstColors: [
+          { name: "누런 베이지", hex: "#D6B785" },
+          { name: "오렌지 브라운", hex: "#B85D19" },
+          { name: "탁한 카키색", hex: "#7A7848" }
+        ],
+        tips: [
+          { label: "👔 교복 매치", desc: "깔끔한 블랙 후드집업, 순백색 화이트 셔츠, 혹은 쨍한 코발트 블루 포인트 아이템이 가장 잘 어울려요." },
+          { label: "🪪 학생증 배경색", desc: "깨끗한 화이트 그레이(#F2F4F8)나 선명한 쿨 블루 배경을 고르면 이목구비가 확 살아납니다." },
+          { label: "💄 데일리 립/치크", desc: "맑은 체리 레드나 플럼 핑크 컬러를 입술 안쪽부터 그라데이션해 포인트를 주세요." }
+        ]
+      }
+    };
+
+    // 가상 드레이핑용 대표 컬러 스와치
+    const drapingSwatches = [
+      { season: "봄 웜", label: "카나리아 옐로우", hex: "#FCE116" },
+      { season: "봄 웜", label: "피치 코랄", hex: "#FF7F6B" },
+      { season: "여름 쿨", label: "스카이 블루", hex: "#6EC4FF" },
+      { season: "여름 쿨", label: "라벤더 핑크", hex: "#D7A1F9" },
+      { season: "가을 웜", label: "올리브 카키", hex: "#6B8E23" },
+      { season: "가을 웜", label: "테라코타 브릭", hex: "#C85A32" },
+      { season: "겨울 쿨", label: "체리 크림슨", hex: "#F63636" },
+      { season: "겨울 쿨", label: "로열 블루", hex: "#146FF6" }
+    ];
+
+    // ==========================================
+    // 3. 상태 변수 및 초기화
+    // ==========================================
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let currentResultSeason = "spring";
+    let webcamStream = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderQuestion();
+      renderDrapingSwatches();
+      renderSeasonResult("spring");
+    });
+
+    // ==========================================
+    // 4. 토스트 알림 유틸리티
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg, icon = "✨") {
+      const toastEl = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+
+      toastEl.classList.remove("hidden", "toast-active");
+      void toastEl.offsetWidth; // 리플로우 트리거
+      toastEl.classList.add("toast-active");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 2600);
+    }
+
+    // ==========================================
+    // 5. 자가진단 퀴즈 로직
+    // ==========================================
+    function renderQuestion() {
+      const qData = quizData[currentQuestionIndex];
+      document.getElementById("question-badge").textContent = `Q${currentQuestionIndex + 1}.`;
+      document.getElementById("question-title").textContent = qData.q;
+
+      // 진행률 업데이트
+      const progressPct = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById("quiz-progress-bar").style.width = `${progressPct}%`;
+      document.getElementById("quiz-progress-text").textContent = `${currentQuestionIndex + 1} / ${quizData.length}`;
+
+      // 보기 렌더링
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      qData.options.forEach((opt, idx) => {
+        const isSelected = userAnswers[currentQuestionIndex] === opt.season;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `nb-option text-left p-4 sm:p-5 bg-white flex items-start gap-3 ${isSelected ? "selected" : ""}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-md border-2 border-ink bg-canvas flex items-center justify-center font-display font-bold text-xs shrink-0 mt-0.5">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          <span class="font-bold text-sm sm:text-base leading-snug">${opt.text}</span>
+        `;
+        btn.onclick = () => selectOption(opt.season);
+        optionsContainer.appendChild(btn);
+      });
+
+      // 버튼 상태 제어
+      document.getElementById("prev-btn").disabled = currentQuestionIndex === 0;
+      const isLast = currentQuestionIndex === quizData.length - 1;
+      document.getElementById("next-btn").classList.toggle("hidden", isLast);
+      document.getElementById("submit-btn").classList.toggle("hidden", !isLast);
+    }
+
+    function selectOption(season) {
+      userAnswers[currentQuestionIndex] = season;
+      renderQuestion();
+
+      // 마지막 문항이 아니면 살짝 딜레이 후 자동 다음 이동
+      if (currentQuestionIndex < quizData.length - 1) {
+        setTimeout(() => {
+          nextQuestion();
+        }, 220);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (!userAnswers[currentQuestionIndex]) {
+        showToast("보기를 하나 선택해 주세요!", "👆");
+        return;
+      }
+      if (currentQuestionIndex < quizData.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      }
+    }
+
+    function calculateResult() {
+      if (!userAnswers[currentQuestionIndex]) {
+        showToast("마지막 문항의 보기를 선택해 주세요!", "👆");
+        return;
+      }
+
+      // 4계절 점수 집계
+      const scores = { spring: 0, summer: 0, autumn: 0, winter: 0 };
+      userAnswers.forEach((ans) => {
+        if (ans && scores[ans] !== undefined) {
+          scores[ans]++;
+        }
+      });
+
+      // 최다 득표 계절 도출
+      let bestSeason = "spring";
+      let maxScore = -1;
+      for (const [season, score] of Object.entries(scores)) {
+        if (score > maxScore) {
+          maxScore = score;
+          bestSeason = season;
+        }
+      }
+
+      renderSeasonResult(bestSeason);
+      showToast(`진단 완료! 당신은 [${seasonResults[bestSeason].name}] 입니다!`, "🎉");
+
+      // 결과 섹션으로 부드럽게 스크롤
+      document.getElementById("result-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // ==========================================
+    // 6. 가상 컬러 드레이핑 (사진 & 웹캠) 로직
+    // ==========================================
+    function renderDrapingSwatches() {
+      const container = document.getElementById("drape-swatches-container");
+      container.innerHTML = "";
+
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5";
+
+      drapingSwatches.forEach((swatch) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nb-btn bg-white p-2.5 text-left flex flex-col gap-1.5";
+        btn.innerHTML = `
+          <div class="w-full h-10 rounded-md border-2 border-ink" style="background-color: ${swatch.hex};"></div>
+          <div>
+            <div class="text-[10px] font-extrabold text-gray-500">${swatch.season}</div>
+            <div class="text-xs font-extrabold truncate">${swatch.label}</div>
+          </div>
+        `;
+        btn.onclick = () => applyDrapeColor(swatch);
+        grid.appendChild(btn);
+      });
+
+      container.appendChild(grid);
+    }
+
+    function applyDrapeColor(swatch) {
+      const frame = document.getElementById("drape-frame");
+      const collar = document.getElementById("drape-collar");
+      const label = document.getElementById("active-drape-name");
+
+      frame.style.backgroundColor = swatch.hex;
+      collar.style.backgroundColor = swatch.hex;
+      label.textContent = `${swatch.season} - ${swatch.label} (${swatch.hex})`;
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      stopWebcamStream();
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById("drape-image");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+
+        document.getElementById("drape-video").classList.add("hidden");
+        document.getElementById("drape-placeholder").classList.add("hidden");
+        showToast("사진이 적용되었습니다! 컬러 칩을 눌러 비교해 보세요.", "📸");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function toggleWebcam() {
+      const video = document.getElementById("drape-video");
+      const webcamBtn = document.getElementById("webcam-btn");
+
+      if (webcamStream) {
+        stopWebcamStream();
+        document.getElementById("drape-placeholder").classList.remove("hidden");
+        showToast("웹캠이 종료되었습니다.", "🎥");
+        return;
+      }
+
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = webcamStream;
+        video.classList.remove("hidden");
+        document.getElementById("drape-image").classList.add("hidden");
+        document.getElementById("drape-placeholder").classList.add("hidden");
+
+        webcamBtn.innerHTML = "<span>⏹️ 웹캠 끄기</span>";
+        webcamBtn.classList.remove("bg-summer");
+        webcamBtn.classList.add("bg-winter");
+        showToast("웹캠 연결 성공! 턱 아래 컬러 천을 대조해 보세요.", "🎥");
+      } catch (err) {
+        showToast("웹캠 접근 권한이 없거나 지원하지 않는 환경입니다.", "⚠️");
+      }
+    }
+
+    function stopWebcamStream() {
+      if (webcamStream) {
+        webcamStream.getTracks().forEach((track) => track.stop());
+        webcamStream = null;
+      }
+      const video = document.getElementById("drape-video");
+      video.srcObject = null;
+      video.classList.add("hidden");
+
+      const webcamBtn = document.getElementById("webcam-btn");
+      webcamBtn.innerHTML = "<span>🎥 웹캠 켜기</span>";
+      webcamBtn.classList.remove("bg-winter");
+      webcamBtn.classList.add("bg-summer");
+    }
+
+    function resetDrapingMedia() {
+      stopWebcamStream();
+      const img = document.getElementById("drape-image");
+      img.src = "";
+      img.classList.add("hidden");
+      document.getElementById("photo-upload").value = "";
+      document.getElementById("drape-placeholder").classList.remove("hidden");
+      showToast("드레이핑 화면이 초기화되었습니다.", "🔄");
+    }
+
+    // ==========================================
+    // 7. 진단 결과 렌더링 & 클립보드 복사 & PNG 저장
+    // ==========================================
+    function renderSeasonResult(seasonKey) {
+      currentResultSeason = seasonKey;
+      const data = seasonResults[seasonKey];
+
+      // 탭 활성 스타일 업데이트
+      ["spring", "summer", "autumn", "winter"].forEach((key) => {
+        const tab = document.getElementById(`tab-${key}`);
+        if (key === seasonKey) {
+          tab.className = `nb-btn px-3.5 py-2 text-xs sm:text-sm font-extrabold ${
+            key === "spring" ? "bg-spring text-ink" :
+            key === "summer" ? "bg-summer text-white" :
+            key === "autumn" ? "bg-autumn text-ink" : "bg-winter text-white"
+          }`;
+        } else {
+          tab.className = "nb-btn bg-white text-ink px-3.5 py-2 text-xs sm:text-sm font-extrabold";
+        }
+      });
+
+      // 메인 배너 스타일 업데이트
+      const heroBox = document.getElementById("result-hero-box");
+      heroBox.style.backgroundColor = data.bannerBg;
+      heroBox.style.color = data.bannerText;
+
+      document.getElementById("result-eng-badge").textContent = data.engBadge;
+      document.getElementById("result-title").textContent = data.title;
+      document.getElementById("result-subtitle").textContent = data.subtitle;
+      document.getElementById("result-keywords").textContent = data.keywords;
+
+      // Best 컬러 5개 렌더링
+      const bestGrid = document.getElementById("best-colors-grid");
+      bestGrid.innerHTML = "";
+      data.bestColors.forEach((c) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "nb-btn bg-white p-2 text-left flex flex-col gap-1.5";
+        card.innerHTML = `
+          <div class="w-full h-14 rounded-md border-2 border-ink" style="background-color: ${c.hex};"></div>
+          <div class="text-xs font-extrabold truncate">${c.name}</div>
+          <div class="font-display text-[11px] font-bold text-gray-600">${c.hex}</div>
+        `;
+        card.onclick = () => copyHexColor(c.hex, c.name);
+        bestGrid.appendChild(card);
+      });
+
+      // Worst 컬러 3개 렌더링
+      const worstGrid = document.getElementById("worst-colors-grid");
+      worstGrid.innerHTML = "";
+      data.worstColors.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "bg-white border-2 border-ink rounded-lg p-2 flex items-center gap-2";
+        item.innerHTML = `
+          <div class="w-7 h-7 rounded border-2 border-ink shrink-0" style="background-color: ${c.hex};"></div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">${c.name}</div>
+            <div class="font-display text-[10px] text-gray-500">${c.hex}</div>
+          </div>
+        `;
+        worstGrid.appendChild(item);
+      });
+
+      // 스타일링 팁 렌더링
+      const tipsList = document.getElementById("styling-tips-list");
+      tipsList.innerHTML = "";
+      data.tips.forEach((tip) => {
+        const li = document.createElement("li");
+        li.className = "bg-canvas border-2 border-ink rounded-lg p-3";
+        li.innerHTML = `
+          <div class="font-extrabold text-sm text-ink mb-1">${tip.label}</div>
+          <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${tip.desc}</p>
+        `;
+        tipsList.appendChild(li);
+      });
+    }
+
+    function copyHexColor(hex, name) {
+      copyTextFallback(hex);
+      showToast(`${name} (${hex}) 코드가 클립보드에 복사되었어요!`, "🎨");
+    }
+
+    function copyShareLink() {
+      const shareUrl = window.location.href;
+      copyTextFallback(shareUrl);
+      showToast("테스트 페이지 링크가 복사되었어요! 친구에게 공유해 보세요.", "🔗");
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {
+        // 무시
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==========================================
+    // 8. 결과 카드 PNG 이미지 저장 (html2canvas)
+    // ==========================================
+    async function saveResultAsPNG() {
+      const btn = document.getElementById("save-png-btn");
+      const target = document.getElementById("capture-card");
+
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ 이미지 생성 중...</span>";
+
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 2,
+          backgroundColor: "#FFFFFF",
+          useCORS: true
+        });
+
+        const link = document.createElement("a");
+        link.download = `TONE-UP_${currentResultSeason}_result.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        showToast("결과 카드가 고화질 PNG 이미지로 저장되었습니다!", "📸");
+      } catch (error) {
+        showToast("이미지 저장 중 오류가 발생했습니다.", "⚠️");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>📸 결과 카드 PNG로 저장하기</span>";
+      }
+    }
+  </script>
+</body>
+</html>
